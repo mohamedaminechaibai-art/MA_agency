@@ -14,21 +14,24 @@ export const NAV_LINKS = [
   { to: '/contact', labelKey: 'nav.contact', icon: Phone },
 ]
 
-const STORAGE_KEY = 'mobile-menu-offset'
+type DockPos = 'top' | 'bottom'
+const STORAGE_KEY = 'mobile-menu-pos'
 const EDGE = 14
 
-function readSaved(): number {
+function readSaved(): DockPos {
   try {
-    const v = Number(localStorage.getItem(STORAGE_KEY) ?? '0')
-    return Number.isFinite(v) && v > 0 ? v : 0
+    return localStorage.getItem(STORAGE_KEY) === 'top' ? 'top' : 'bottom'
   } catch {
-    return 0
+    return 'bottom'
   }
 }
 
+function maxOffset(navHeight: number): number {
+  return Math.max(0, window.innerHeight - navHeight - EDGE * 2)
+}
+
 function clampOffset(value: number, navHeight: number): number {
-  const max = Math.max(0, window.innerHeight - navHeight - EDGE * 2)
-  return Math.min(Math.max(0, value), max)
+  return Math.min(Math.max(0, value), maxOffset(navHeight))
 }
 
 export function MobileMenuLinks() {
@@ -54,30 +57,43 @@ export function MobileMenu() {
   const ref = useRef<HTMLElement>(null)
   const drag = useRef({ startY: 0, startOffset: 0, active: false, moved: false, id: -1 })
   const moved = useRef(false)
-  const [offset, setOffset] = useState(0)
+  const offsetRef = useRef(0)
+  const [pos, setPos] = useState<DockPos>(readSaved)
+  const [offset, setOffsetState] = useState(0)
+  const [dragging, setDragging] = useState(false)
+
+  const setOffset = (value: number) => {
+    offsetRef.current = value
+    setOffsetState(value)
+  }
+
+  const snapOffset = (p: DockPos, navHeight: number) => (p === 'top' ? maxOffset(navHeight) : 0)
 
   useEffect(() => {
-    const saved = readSaved()
     const nav = ref.current
-    if (nav) setOffset(clampOffset(saved, nav.offsetHeight))
-    else setOffset(saved)
+    const height = nav?.offsetHeight ?? 0
+    setOffset(snapOffset(pos, height))
 
     const onResize = () => {
       const el = ref.current
       if (!el) return
-      setOffset((o) => clampOffset(o, el.offsetHeight))
+      if (drag.current.active) {
+        setOffset(clampOffset(offsetRef.current, el.offsetHeight))
+      } else {
+        setOffset(snapOffset(pos, el.offsetHeight))
+      }
     }
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
-  }, [])
+  }, [pos])
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, String(Math.round(offset)))
+      localStorage.setItem(STORAGE_KEY, pos)
     } catch {
       // ignore storage errors
     }
-  }, [offset])
+  }, [pos])
 
   const onPointerDown = (e: React.PointerEvent<HTMLElement>) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return
@@ -85,7 +101,7 @@ export function MobileMenu() {
     if (!nav) return
     drag.current = {
       startY: e.clientY,
-      startOffset: offset,
+      startOffset: offsetRef.current,
       active: true,
       moved: false,
       id: e.pointerId,
@@ -98,8 +114,11 @@ export function MobileMenu() {
       if (!drag.current.active || ev.pointerId !== drag.current.id) return
       const dy = drag.current.startY - ev.clientY
       if (!drag.current.moved && Math.abs(dy) < 6) return
-      drag.current.moved = true
-      moved.current = true
+      if (!drag.current.moved) {
+        drag.current.moved = true
+        moved.current = true
+        setDragging(true)
+      }
       setOffset(clampOffset(drag.current.startOffset + dy, height))
     }
 
@@ -110,6 +129,13 @@ export function MobileMenu() {
       window.removeEventListener('pointerup', onUp)
       window.removeEventListener('pointercancel', onUp)
       if (nav.hasPointerCapture(ev.pointerId)) nav.releasePointerCapture(ev.pointerId)
+      if (drag.current.moved) {
+        const max = maxOffset(height)
+        const target: DockPos = offsetRef.current >= max / 2 ? 'top' : 'bottom'
+        setDragging(false)
+        setPos(target)
+        setOffset(snapOffset(target, height))
+      }
     }
 
     window.addEventListener('pointermove', onMove)
@@ -131,7 +157,11 @@ export function MobileMenu() {
       dir="ltr"
       onPointerDown={onPointerDown}
       onClickCapture={onClickCapture}
-      style={{ transform: `translateX(-50%) translateY(-${offset}px)`, touchAction: 'none' }}
+      style={{
+        transform: `translateX(-50%) translateY(-${offset}px)`,
+        touchAction: 'none',
+        transition: dragging ? 'none' : 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+      }}
       className="uiverse-mobile-menu uiverse-mobile-menu--dock md:hidden"
       aria-label="Mobile navigation"
     >
