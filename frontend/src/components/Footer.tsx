@@ -28,14 +28,14 @@ export function Footer() {
   const { t } = useI18n()
   const waHref = `https://wa.me/${settings.phone.replace(/\D/g, '')}`
   return (
-    <footer className="relative mt-24 overflow-hidden bg-brand-950 pb-24 text-brand-100 md:pb-0">
+    <footer className="relative mt-16 overflow-hidden bg-brand-950 pb-20 text-brand-100 md:mt-24 md:pb-0">
       <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-sea-400/25 blur-3xl" />
       <div className="pointer-events-none absolute -right-16 bottom-0 h-64 w-64 rounded-full bg-sea-300/20 blur-3xl" />
 
-      <div className="container-x relative grid gap-12 py-16 md:grid-cols-4">
-        <div className="md:col-span-2">
+      <div className="container-x relative grid grid-cols-2 gap-x-4 gap-y-8 py-10 sm:gap-x-8 sm:py-14 md:grid-cols-4 md:gap-12 md:py-16">
+        <div className="col-span-2 md:col-span-2">
           <Logo light />
-          <div dir="ltr" className="mt-5 flex items-center gap-2.5">
+          <div dir="ltr" className="mt-5 flex flex-wrap items-center gap-2.5">
             <a
               href={settings.facebook || '#'}
               target="_blank"
@@ -73,22 +73,22 @@ export function Footer() {
               <SocialIcon path={SOCIAL_ICONS.whatsapp} />
             </a>
           </div>
-          <div className="mt-6 flex flex-col gap-2 font-label text-sm">
+          <div className="mt-5 flex flex-col gap-2 font-label text-sm sm:mt-6">
             <a href={telHref(settings.phone)} className="flex items-center gap-2 hover:text-white">
-              <Phone size={16} /> <span className="phone-ltr">{settings.phone}</span>
+              <Phone size={16} className="shrink-0" /> <span className="phone-ltr">{settings.phone}</span>
             </a>
-            <a href={`mailto:${settings.email}`} className="flex items-center gap-2 hover:text-white">
-              <Mail size={16} /> {settings.email}
+            <a href={`mailto:${settings.email}`} className="flex items-start gap-2 break-all hover:text-white sm:items-center">
+              <Mail size={16} className="mt-0.5 shrink-0 sm:mt-0" /> <span className="min-w-0">{settings.email}</span>
             </a>
-            <span className="flex items-center gap-2 text-brand-200/80">
-              <MapPin size={16} /> {settings.address}
+            <span className="flex items-start gap-2 text-brand-200/80 sm:items-center">
+              <MapPin size={16} className="mt-0.5 shrink-0 sm:mt-0" /> <span className="min-w-0">{settings.address}</span>
             </span>
           </div>
         </div>
 
-        <div>
-          <h3 className="font-display text-sm font-bold uppercase tracking-[0.18em] text-white">{t('footer.pages')}</h3>
-          <ul className="mt-4 space-y-2.5 font-label text-sm">
+        <div className="min-w-0">
+          <h3 className="font-display text-xs font-bold uppercase tracking-[0.14em] text-white sm:text-sm sm:tracking-[0.18em]">{t('footer.pages')}</h3>
+          <ul className="mt-3 space-y-2 font-label text-sm sm:mt-4 sm:space-y-2.5">
             {[
               { to: '/', label: t('nav.home') },
               { to: '/about', label: t('nav.about') },
@@ -105,23 +105,23 @@ export function Footer() {
           </ul>
         </div>
 
-        <div>
-          <h3 className="font-display text-sm font-bold uppercase tracking-[0.18em] text-white">{t('footer.hours')}</h3>
-          <ul className="mt-4 space-y-2.5 font-label text-sm text-brand-200/80">
+        <div className="min-w-0">
+          <h3 className="font-display text-xs font-bold uppercase tracking-[0.14em] text-white sm:text-sm sm:tracking-[0.18em]">{t('footer.hours')}</h3>
+          <ul className="mt-3 space-y-2 font-label text-sm text-brand-200/80 sm:mt-4 sm:space-y-2.5">
             <li>{t('footer.days')}</li>
             <li className="text-white">{t('footer.open')}</li>
             <li>{t('footer.visits')}</li>
           </ul>
           <Link
             to="/contact"
-            className="mt-6 inline-flex rounded-2xl bg-sand-300 px-4 py-2.5 font-label text-sm font-semibold text-brand-900 transition hover:bg-sand-200"
+            className="mt-4 inline-flex rounded-2xl bg-sand-300 px-4 py-2.5 font-label text-sm font-semibold text-brand-900 transition hover:bg-sand-200 sm:mt-6"
           >
             {t('footer.book')}
           </Link>
         </div>
       </div>
 
-      <div className="container-x relative flex flex-col gap-2 border-t border-white/10 py-6 font-label text-xs text-brand-200/60 sm:flex-row sm:items-center sm:justify-between">
+      <div className="container-x relative flex flex-col gap-2 border-t border-white/10 py-5 font-label text-xs text-brand-200/60 sm:flex-row sm:items-center sm:justify-between sm:py-6">
         <p>© {new Date().getFullYear()} MA point Home. {t('footer.rights')}</p>
       </div>
     </footer>

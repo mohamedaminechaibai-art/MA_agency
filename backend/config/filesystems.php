@@ -41,7 +41,9 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+            // Relative URL: the browser joins it with the API host (or the Vite proxy).
+            // This works on every host, even when APP_URL is not set.
+            'url' => '/storage',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,
